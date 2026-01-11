@@ -325,11 +325,7 @@ body {
 }
 
 .label-pointer {
-  width: 70px;
-  height: 70px;
-  margin-left: 24px;
-  margin-top: 0px;
-  flex-shrink: 0;
+  display: none;
 }
 
 /* Entries section positioned over rectangular part (left side) */

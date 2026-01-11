@@ -73,8 +73,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: 312px;
-  width: 100%;
+  width: 312px;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   font-weight: 700;

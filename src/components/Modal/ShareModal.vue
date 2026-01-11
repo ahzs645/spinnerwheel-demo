@@ -38,7 +38,7 @@
 
 <script>
 import Modal from './Modal.vue'
-import { gaTrackEvent } from '../../utils/helpers'
+import { gaTrackEvent, getShareableUrl } from '../../utils/helpers'
 
 export default {
   name: 'ShareModal',
@@ -57,7 +57,7 @@ export default {
     },
 
     /**
-     * Custom share URL (defaults to current page)
+     * Custom share URL (defaults to generated shareable URL)
      */
     url: {
       type: String,
@@ -72,8 +72,13 @@ export default {
   },
 
   computed: {
+    entries() {
+      return this.$store.getters['wheel/entries']
+    },
     shareUrl() {
-      return this.url || window.location.href
+      if (this.url) return this.url
+      // Generate a clean shareable URL with entries
+      return getShareableUrl(this.entries)
     },
   },
 

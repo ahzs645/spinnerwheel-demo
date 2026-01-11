@@ -2,6 +2,8 @@
  * Utility helper functions for the Spinner Wheel
  */
 
+import pako from 'pako'
+
 /**
  * Format a number with locale-specific formatting
  * @param {number} value - Number to format
@@ -136,4 +138,154 @@ export function parseCommaInput(input) {
       id: makeId(),
       name,
     }))
+}
+
+/**
+ * Serialize entries to a URL-safe string (legacy pipe format)
+ * @param {Array} entries - Array of entry objects with name property
+ * @returns {string} Pipe-separated, URL-encoded string
+ */
+export function serializeEntriesToUrl(entries) {
+  if (!entries || entries.length === 0) return ''
+  return entries.map((e) => e.name).join('|')
+}
+
+/**
+ * Compress and base64-encode entry names for compact URL sharing
+ * @param {Array} entries - Array of entry objects with name property
+ * @returns {string} Compressed, base64-encoded string
+ */
+export function compressEntries(entries) {
+  if (!entries || entries.length === 0) return ''
+
+  try {
+    // Extract just the names as a simple array
+    const names = entries.map((e) => e.name)
+    const jsonString = JSON.stringify(names)
+
+    // Compress using deflate
+    const compressed = pako.deflate(jsonString)
+
+    // Convert to base64 using URL-safe characters
+    const base64 = btoa(String.fromCharCode.apply(null, compressed))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '') // Remove padding
+
+    return base64
+  } catch (e) {
+    console.error('Failed to compress entries:', e)
+    // Fallback to pipe-separated format
+    return null
+  }
+}
+
+/**
+ * Decompress base64-encoded entries back to array
+ * @param {string} compressed - Compressed base64 string
+ * @returns {Array} Array of entry objects
+ */
+export function decompressEntries(compressed) {
+  if (!compressed) return []
+
+  try {
+    // Restore base64 padding and characters
+    let base64 = compressed.replace(/-/g, '+').replace(/_/g, '/')
+    while (base64.length % 4) {
+      base64 += '='
+    }
+
+    // Decode base64 to binary
+    const binary = atob(base64)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i)
+    }
+
+    // Decompress
+    const decompressed = pako.inflate(bytes, { to: 'string' })
+    const names = JSON.parse(decompressed)
+
+    // Convert back to entry objects
+    return names.map((name) => ({
+      id: makeId(),
+      name,
+    }))
+  } catch (e) {
+    console.error('Failed to decompress entries:', e)
+    return []
+  }
+}
+
+/**
+ * Update URL with current entries without page reload
+ * Uses compression only when it results in a shorter URL
+ * @param {Array} entries - Array of entry objects
+ */
+export function updateUrlWithEntries(entries) {
+  const url = new URL(window.location.href)
+
+  // Clear both old and new format params
+  url.searchParams.delete('entries')
+  url.searchParams.delete('s') // 's' for state (compressed)
+
+  if (entries && entries.length > 0) {
+    const legacyString = serializeEntriesToUrl(entries)
+    const compressed = compressEntries(entries)
+
+    // Use whichever format is shorter (compression has overhead for small data)
+    if (compressed && compressed.length < legacyString.length) {
+      url.searchParams.set('s', compressed)
+    } else {
+      url.searchParams.set('entries', legacyString)
+    }
+  }
+
+  // Use replaceState to avoid polluting browser history on every keystroke
+  window.history.replaceState({}, '', url.toString())
+}
+
+/**
+ * Get a shareable URL with current entries
+ * Uses compression only when it results in a shorter URL
+ * @param {Array} entries - Array of entry objects
+ * @returns {string} Full shareable URL
+ */
+export function getShareableUrl(entries) {
+  const url = new URL(window.location.origin + window.location.pathname)
+
+  if (entries && entries.length > 0) {
+    const legacyString = serializeEntriesToUrl(entries)
+    const compressed = compressEntries(entries)
+
+    // Use whichever format is shorter
+    if (compressed && compressed.length < legacyString.length) {
+      url.searchParams.set('s', compressed)
+    } else {
+      url.searchParams.set('entries', legacyString)
+    }
+  }
+
+  return url.toString()
+}
+
+/**
+ * Parse entries from URL - supports both legacy and compressed formats
+ * @param {string} url - URL to parse (default: current URL)
+ * @returns {Array} Array of entry objects
+ */
+export function parseEntriesFromUrl(url) {
+  // Check for compressed format first (new)
+  const compressed = getParamValue('s', url)
+  if (compressed) {
+    return decompressEntries(compressed)
+  }
+
+  // Fall back to legacy pipe-separated format
+  const entriesParam = getParamValue('entries', url)
+  if (entriesParam) {
+    return parseEntriesFromString(entriesParam)
+  }
+
+  return []
 }

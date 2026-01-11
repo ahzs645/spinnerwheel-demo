@@ -2,7 +2,7 @@
  * Wheel Vuex module for managing spinner wheel state
  */
 
-import { getParamValue, parseEntriesFromString, makeId } from '../../utils/helpers'
+import { parseEntriesFromUrl, makeId } from '../../utils/helpers'
 import { DEFAULT_ENTRIES } from '../../utils/colors'
 
 const state = {
@@ -172,12 +172,12 @@ const mutations = {
 const actions = {
   /**
    * Initialize store from URL parameters
+   * Supports both compressed (?s=...) and legacy (?entries=...) formats
    */
   initFromUrl({ commit }) {
-    const entriesParam = getParamValue('entries')
+    const entries = parseEntriesFromUrl()
 
-    if (entriesParam) {
-      const entries = parseEntriesFromString(entriesParam)
+    if (entries.length > 0) {
       commit('SET_ENTRIES', entries)
     }
   },

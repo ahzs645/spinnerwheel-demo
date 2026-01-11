@@ -33,29 +33,27 @@
     </div>
 
     <!-- Entry list -->
-    <div class="entries__list">
-      <div class="entries__list-inner">
-        <div
+    <div class="flex entries-box __list">
+      <ul class="w-full">
+        <li
           v-for="(entry, index) in entries"
           :key="entry.id"
-          class="entries__item"
+          class="w-full"
           :class="{ '--winner': winner && winner.id === entry.id }"
         >
-          <span class="entries__item-text">{{ entry.name }}</span>
-          <button
-            class="entries__remove-btn"
-            :disabled="wheelSpinning"
+          {{ entry.name }}
+          <img
+            v-if="!wheelSpinning"
+            :src="removeEntryIcon"
+            alt="remove entry"
+            class="remove-entry"
             @click="removeEntry(index)"
-            title="Remove entry"
-          >
-            &times;
-          </button>
-        </div>
-
-        <div v-if="entries.length === 0" class="entries__empty">
-          No entries yet. Add some above!
-        </div>
-      </div>
+          />
+        </li>
+      </ul>
+      <p v-if="entries.length === 0">
+        No entries yet. Add some above!
+      </p>
     </div>
   </div>
 </template>
@@ -63,6 +61,7 @@
 <script>
 import { mapState, mapActions } from 'vuex'
 import { gaTrackEvent, makeId } from '../../utils/helpers'
+import removeEntryIcon from '../../assets/icons/3e6ac42284aed77a63a34dc0f0b801dc.svg'
 
 export default {
   name: 'SpinnerWheelEntries',
@@ -71,6 +70,7 @@ export default {
     return {
       newEntry: '',
       limitEntryLength: 2500,
+      removeEntryIcon,
     }
   },
 
@@ -270,82 +270,79 @@ export default {
   cursor: not-allowed;
 }
 
-.entries__list {
+/* Utility classes */
+.w-full {
+  width: 100%;
+}
+
+.flex {
+  display: flex;
+}
+
+/* Entry list - matching archive design */
+.entries-box.__list {
+  overflow-y: auto;
+  max-width: 100%;
+  max-height: 200px;
   flex: 1;
-  overflow: hidden;
+  flex-direction: column;
+}
+
+.entries-box.__list p {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #999;
+  text-align: center;
+}
+
+.entries-box.__list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.entries-box.__list ul li {
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 4px;
   position: relative;
 }
 
-.entries__list-inner {
-  height: 100%;
-  overflow-y: auto;
-  padding: 12px 20px;
+.entries-box.__list ul li:nth-child(odd) {
+  background: rgba(211, 215, 225, 0.3);
 }
 
-.entries__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  transition: all 0.2s;
+.entries.--dark .entries-box.__list ul li:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.entries.--dark .entries__item {
-  background: #3d3d3d;
-}
-
-.entries__item.--winner {
+.entries-box.__list ul li.--winner {
   background: #e8f5e9;
   border: 2px solid #4caf50;
 }
 
-.entries.--dark .entries__item.--winner {
+.entries.--dark .entries-box.__list ul li.--winner {
   background: #1b5e20;
   border-color: #4caf50;
 }
 
-.entries__item-text {
-  flex: 1;
-  word-break: break-word;
-  font-size: 14px;
-}
-
-.entries__remove-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-left: 12px;
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  color: #999;
-  font-size: 18px;
+.entries-box.__list ul li .remove-entry {
+  color: #afafaf;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
   cursor: pointer;
-  transition: all 0.2s;
+  width: 12px;
+  height: auto;
 }
 
-.entries__remove-btn:hover:not(:disabled) {
-  background: #ff5252;
-  color: white;
+.entries-box.__list ul li:hover .remove-entry {
+  display: block;
 }
 
-.entries__remove-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.entries__empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100px;
-  color: #999;
-  font-size: 14px;
-  text-align: center;
+.entries-box.__list ul li .remove-entry:hover {
+  opacity: 0.6;
 }
 </style>

@@ -5,13 +5,18 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
 import wheel from './modules/wheel'
+import { createUrlSyncPlugin } from './plugins/urlSync'
 
 Vue.use(Vuex)
+
+// Create URL sync plugin for sharing wheels via URL
+const urlSyncPlugin = createUrlSyncPlugin()
 
 export default new Vuex.Store({
   modules: {
     wheel,
   },
+  plugins: [urlSyncPlugin],
 })
 
 /**
@@ -22,5 +27,6 @@ export function createStore() {
     modules: {
       wheel,
     },
+    plugins: [createUrlSyncPlugin()],
   })
 }

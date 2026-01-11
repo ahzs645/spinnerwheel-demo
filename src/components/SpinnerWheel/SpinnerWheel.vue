@@ -362,12 +362,12 @@ export default {
   display: none; /* Hidden by default on wide screens */
 }
 
-/* Star pointer - hidden on wide screens, shown on narrow */
+/* Star pointer - always visible with the wheel */
 .wheel-pointer {
-  display: none; /* Hidden by default on wide screens */
+  display: block;
   position: absolute;
-  top: -5px;
-  left: 50%;
+  top: 71px;
+  left: 14%;
   transform: translateX(-50%);
   width: 70px;
   height: 70px;
@@ -399,9 +399,7 @@ export default {
   }
 
   .wheel-pointer {
-    display: block; /* Show on narrow screens */
-    left: 15%;
-    top: 65px;
+    /* Keep centered on narrow screens */
   }
 
   canvas {
