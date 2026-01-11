@@ -410,6 +410,14 @@ export default {
   }
 }
 
+/* Smaller screens - scale wheel down to fit */
+@media (max-width: 480px) {
+  .wheel-canvas {
+    transform: scale(0.65);
+    transform-origin: center center;
+  }
+}
+
 /* Spin button wrapper - white circle with border and 3D shadow */
 .spin-btn-wrap {
   position: absolute;
