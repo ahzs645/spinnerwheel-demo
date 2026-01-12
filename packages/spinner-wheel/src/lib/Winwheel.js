@@ -1103,7 +1103,11 @@ export class Winwheel {
       onComplete: winwheelStopAnimation,
     }
 
-    this.tween = gsap.to(this, this.animation.duration, tweenConfig)
+    // GSAP v3 syntax
+    this.tween = gsap.to(this, {
+      duration: this.animation.duration,
+      ...tweenConfig,
+    })
   }
 
   /**

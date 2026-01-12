@@ -128,8 +128,11 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
         wheelRef.current.clearCanvas();
       }
 
-      const segmentAngle = 360 / segments.length;
-      const stopAngle = segmentAngle * winnerIndex + segmentAngle / 2;
+      // Calculate stop angle based on ENTRIES (not segments)
+      // This ensures correct winner selection even when >60 entries
+      const entries = optionsRef.current.entries;
+      const entryAngle = 360 / entries.length;
+      const stopAngle = entryAngle * winnerIndex + entryAngle / 2;
 
       wheelRef.current = new Winwheel({
         canvasId,
@@ -160,11 +163,28 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
               fullText: segment.fullText || segment.text || '',
             });
           },
-          callbackAfter: (segment: WinwheelSegment & { fullText?: string }) => {
+          callbackAfter: () => {
+            const wheel = wheelRef.current;
+            if (!wheel) return;
+
+            const segment = wheel.getIndicatedSegment();
+            const entries = optionsRef.current.entries;
+            const pointerAngle = optionsRef.current.pointerAngle || 309;
+
+            // For >60 entries, calculate entry from rotation angle (not segment)
+            // This ensures the label shows correct entry names even when wheel has fewer segments
+            const rotationAngle = wheel.rotationAngle % 360;
+            const entryAngle = 360 / entries.length;
+            let indicatedAngle = pointerAngle - rotationAngle;
+            if (indicatedAngle < 0) indicatedAngle += 360;
+            if (indicatedAngle >= 360) indicatedAngle -= 360;
+            const entryIndex = Math.floor(indicatedAngle / entryAngle) % entries.length;
+            const entry = entries[entryIndex];
+
             onSegmentChange?.({
-              fillStyle: segment.fillStyle || '',
-              text: segment.text || '',
-              fullText: segment.fullText || segment.text || '',
+              fillStyle: segment?.fillStyle || '',
+              text: entry?.name || segment?.text || '',
+              fullText: entry?.name || segment?.fullText || '',
             });
           },
           callbackSound: onTickSound,

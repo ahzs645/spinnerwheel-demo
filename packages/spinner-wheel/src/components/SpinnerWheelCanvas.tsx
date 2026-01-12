@@ -47,6 +47,15 @@ export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
     }
   };
 
+  // Handle segment change during spin
+  const handleSegmentChange = (segment: WheelSegment) => {
+    if (onSegmentChange) {
+      // For >60 entries, segment.text is empty, so we just pass the color
+      // For <=60 entries, segment has text from the entry
+      onSegmentChange(segment);
+    }
+  };
+
   const { startRealSpin } = useWinwheel({
     canvasId,
     entries: displayEntries,
@@ -55,7 +64,7 @@ export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
     colors,
     spinDuration,
     spinRevolutions,
-    onSegmentChange,
+    onSegmentChange: handleSegmentChange,
     onSpinComplete: handleSpinComplete,
     onTickSound,
   });
