@@ -1,0 +1,63 @@
+/**
+ * React hook for audio management
+ */
+
+import { useRef, useCallback, useEffect, useState } from 'react';
+import { createAudioManager, AudioManager } from '../utils/audio';
+import type { UseAudioOptions, UseAudioReturn } from '../types/wheel';
+
+// Default audio paths - can be overridden
+const DEFAULT_TICK_PATH = '/media/spinner-wheel-tick.mp3';
+const DEFAULT_CELEBRATION_PATH = '/media/spinner-wheel-celebration.mp3';
+
+export function useAudio(options: UseAudioOptions = {}): UseAudioReturn {
+  const { enabled = true, tickVolume = 0.5, celebrationVolume = 0.7 } = options;
+
+  const [isEnabled, setIsEnabled] = useState(enabled);
+  const audioManagerRef = useRef<AudioManager | null>(null);
+
+  // Initialize audio manager
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    audioManagerRef.current = createAudioManager(DEFAULT_TICK_PATH, DEFAULT_CELEBRATION_PATH);
+    audioManagerRef.current.setVolume(tickVolume, celebrationVolume);
+
+    return () => {
+      audioManagerRef.current?.dispose();
+      audioManagerRef.current = null;
+    };
+  }, [tickVolume, celebrationVolume]);
+
+  // Update enabled state when prop changes
+  useEffect(() => {
+    setIsEnabled(enabled);
+  }, [enabled]);
+
+  const playTick = useCallback(() => {
+    if (isEnabled && audioManagerRef.current) {
+      audioManagerRef.current.playTick();
+    }
+  }, [isEnabled]);
+
+  const playCelebration = useCallback(() => {
+    if (isEnabled && audioManagerRef.current) {
+      audioManagerRef.current.playCelebration();
+    }
+  }, [isEnabled]);
+
+  const stopAll = useCallback(() => {
+    audioManagerRef.current?.stopAll();
+  }, []);
+
+  const setEnabled = useCallback((value: boolean) => {
+    setIsEnabled(value);
+  }, []);
+
+  return {
+    playTick,
+    playCelebration,
+    stopAll,
+    setEnabled,
+  };
+}

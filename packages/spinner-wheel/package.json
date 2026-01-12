@@ -1,0 +1,60 @@
+{
+  "name": "@spinnerwheel/react",
+  "version": "1.0.0",
+  "description": "React spinner wheel component for random selection with animations",
+  "main": "./dist/spinner-wheel.cjs.js",
+  "module": "./dist/spinner-wheel.es.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/spinner-wheel.es.js",
+      "require": "./dist/spinner-wheel.cjs.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./styles": "./dist/spinner-wheel.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "lint": "eslint src --ext ts,tsx",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "gsap": "^3.12.2",
+    "canvas-confetti": "^1.9.2",
+    "pako": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@types/canvas-confetti": "^1.6.0",
+    "@types/pako": "^2.0.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "vite-plugin-dts": "^3.6.0"
+  },
+  "keywords": [
+    "react",
+    "spinner",
+    "wheel",
+    "random",
+    "picker",
+    "canvas",
+    "animation",
+    "typescript"
+  ],
+  "license": "MIT"
+}
