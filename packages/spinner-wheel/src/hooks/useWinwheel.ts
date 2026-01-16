@@ -5,8 +5,8 @@
 import { useRef, useEffect, useCallback, useMemo } from 'react';
 // @ts-expect-error - Winwheel is a JS library without types
 import { Winwheel } from '../lib/Winwheel';
-import { generateSegments } from '../utils/colors';
-import type { WheelEntry, WheelSegment } from '../types/wheel';
+import { generateSegments, getThemeColors } from '../utils/colors';
+import type { WheelEntry, WheelSegment, ColorTheme } from '../types/wheel';
 import type { WinwheelInstance, WinwheelSegment } from '../types/winwheel.d';
 
 const MAX_SEGMENTS = 60;
@@ -18,6 +18,7 @@ interface UseWinwheelOptions {
   canvasSize?: number;
   pointerAngle?: number;
   colors?: string[];
+  colorTheme?: ColorTheme;
   spinDuration?: number;
   spinRevolutions?: number;
   onSegmentChange?: (segment: WheelSegment) => void;
@@ -61,8 +62,15 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
     const segmentCount = Math.min(options.entries.length, MAX_SEGMENTS);
     const maxTextWidth = calculateMaxTextLength(segmentCount);
     const fontSize = calculateFontSize(segmentCount);
-    return generateSegments(options.entries, maxTextWidth, fontSize, options.colors);
-  }, [options.entries, options.colors]);
+
+    // Use custom colors if provided, otherwise get colors from theme
+    let colors = options.colors;
+    if (!colors && options.colorTheme && options.colorTheme !== 'default') {
+      colors = getThemeColors(options.colorTheme, options.entries.length);
+    }
+
+    return generateSegments(options.entries, maxTextWidth, fontSize, colors);
+  }, [options.entries, options.colors, options.colorTheme]);
 
   // Start idle spin animation
   const startIdleSpin = useCallback(() => {
@@ -224,6 +232,17 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
       return () => cancelAnimationFrame(rafId);
     }
   }, [options.entries, startIdleSpin]);
+
+  // Reinitialize wheel when colors or colorTheme change
+  useEffect(() => {
+    // Only reinitialize if wheel already exists (not on initial mount)
+    if (wheelRef.current) {
+      const rafId = requestAnimationFrame(() => {
+        startIdleSpin();
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+  }, [options.colors, options.colorTheme, startIdleSpin]);
 
   // Also run on initial mount with a fallback
   useEffect(() => {

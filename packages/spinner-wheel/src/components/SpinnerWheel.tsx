@@ -37,6 +37,7 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
 
   // Customization
   colors,
+  colorTheme = 'default',
   spinDuration = 10,
   spinRevolutions = 7,
   pointerAngle = 309,
@@ -152,6 +153,7 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
               canvasSize={canvasSize}
               pointerAngle={pointerAngle}
               colors={colors}
+              colorTheme={colorTheme}
               spinDuration={spinDuration}
               spinRevolutions={spinRevolutions}
               onSpinComplete={handleSpinComplete}
@@ -211,6 +213,7 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
             canvasSize={canvasSize}
             pointerAngle={pointerAngle}
             colors={colors}
+            colorTheme={colorTheme}
             spinDuration={spinDuration}
             spinRevolutions={spinRevolutions}
             onSpinComplete={handleSpinComplete}

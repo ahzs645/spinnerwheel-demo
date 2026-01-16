@@ -23,6 +23,7 @@ export interface CurrentSegment {
 
 export type ThemeVariant = 'white' | 'dark';
 export type LayoutVariant = 'default' | 'table';
+export type ColorTheme = 'default' | 'rainbow' | 'sunset' | 'ocean' | 'forest' | 'candy' | 'neon' | 'pastel' | 'blues' | 'reds' | 'greens' | 'earth' | 'retro';
 
 /**
  * Main SpinnerWheel component props (controlled)
@@ -52,6 +53,7 @@ export interface SpinnerWheelProps {
 
   // Customization
   colors?: string[];
+  colorTheme?: ColorTheme;
   spinDuration?: number;
   spinRevolutions?: number;
   pointerAngle?: number;
@@ -70,6 +72,7 @@ export interface SpinnerWheelCanvasProps {
   canvasSize?: number;
   pointerAngle?: number;
   colors?: string[];
+  colorTheme?: ColorTheme;
   spinDuration?: number;
   spinRevolutions?: number;
   onSpinComplete?: (segment: WheelSegment) => void;

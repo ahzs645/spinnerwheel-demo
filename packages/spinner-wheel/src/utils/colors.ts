@@ -59,6 +59,63 @@ export const SEGMENT_COLORS: Record<number, string[]> = {
 // Hex colors for confetti
 export const CONFETTI_COLORS = ['#4EAAF1', '#FFAF09', '#28C270', '#FF5DA1', '#7669BF', '#124345'];
 
+// Predefined color themes/gradients
+export const COLOR_THEMES: Record<string, string[]> = {
+  // Default rainbow theme
+  rainbow: [],  // Empty means use default behavior (HSL generation)
+
+  // Warm sunset gradient
+  sunset: ['#FF6B6B', '#FF8E53', '#FFBD59', '#FFE066', '#FFA94D', '#FF7043', '#FF5722', '#E64A19'],
+
+  // Cool ocean gradient
+  ocean: ['#0077B6', '#00B4D8', '#48CAE4', '#90E0EF', '#00A896', '#02C39A', '#028090', '#05668D'],
+
+  // Forest/nature gradient
+  forest: ['#2D6A4F', '#40916C', '#52B788', '#74C69D', '#95D5B2', '#B7E4C7', '#1B4332', '#081C15'],
+
+  // Purple/pink gradient
+  candy: ['#9D4EDD', '#C77DFF', '#E0AAFF', '#FF6B9D', '#FF85A1', '#FFA5B4', '#7B2CBF', '#5A189A'],
+
+  // Neon/vibrant
+  neon: ['#FF00FF', '#00FFFF', '#FFFF00', '#FF00AA', '#00FF00', '#FF6600', '#0066FF', '#FF0066'],
+
+  // Pastel colors
+  pastel: ['#FFB5BA', '#FFDAC1', '#FFFFD1', '#B5EAD7', '#C7CEEA', '#E2B6CF', '#F0E6EF', '#D4F0F0'],
+
+  // Monochrome blue
+  blues: ['#03045E', '#023E8A', '#0077B6', '#0096C7', '#00B4D8', '#48CAE4', '#90E0EF', '#ADE8F4'],
+
+  // Monochrome red
+  reds: ['#590D22', '#800F2F', '#A4133C', '#C9184A', '#FF4D6D', '#FF758F', '#FF8FA3', '#FFB3C1'],
+
+  // Monochrome green
+  greens: ['#004B23', '#006400', '#007200', '#008000', '#38B000', '#70E000', '#9EF01A', '#CCFF33'],
+
+  // Earth tones
+  earth: ['#6B4423', '#8B5A2B', '#A0522D', '#CD853F', '#DEB887', '#D2691E', '#8B4513', '#A52A2A'],
+
+  // Retro 80s
+  retro: ['#FF1493', '#00CED1', '#FFD700', '#FF69B4', '#00BFFF', '#FF6347', '#9370DB', '#32CD32'],
+};
+
+/**
+ * Get colors for a theme, generating them if needed
+ */
+export function getThemeColors(theme: string, count: number): string[] {
+  const themeColors = COLOR_THEMES[theme];
+
+  // If theme doesn't exist or is empty (rainbow), generate HSL colors
+  if (!themeColors || themeColors.length === 0) {
+    return Array(count).fill(0).map((_, i) => {
+      const hue = (i / count) * 360;
+      return `hsla(${hue}, 80%, 50%, 1)`;
+    });
+  }
+
+  // If we have enough colors, use them directly (cycling if needed)
+  return Array(count).fill(0).map((_, i) => themeColors[i % themeColors.length]);
+}
+
 // Default entries for the wheel
 export const DEFAULT_ENTRIES: WheelEntry[] = [
   { name: 'Entry 1', id: '1' },

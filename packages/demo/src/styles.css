@@ -35,12 +35,19 @@ body {
   color: #666;
 }
 
-.layout-toggle {
+.controls-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 32px;
   margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.layout-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .layout-toggle span {
@@ -69,6 +76,35 @@ body {
   background: #348EF6;
   border-color: #348EF6;
   color: white;
+}
+
+.theme-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-select span {
+  font-weight: 600;
+  color: #555;
+}
+
+.theme-select select {
+  padding: 8px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  background: white;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.theme-select select:hover,
+.theme-select select:focus {
+  border-color: #348EF6;
 }
 
 .demo-content {
