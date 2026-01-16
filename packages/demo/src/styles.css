@@ -35,6 +35,42 @@ body {
   color: #666;
 }
 
+.layout-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.layout-toggle span {
+  font-weight: 600;
+  color: #555;
+}
+
+.toggle-btn {
+  padding: 8px 16px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-btn:hover {
+  border-color: #348EF6;
+  color: #348EF6;
+}
+
+.toggle-btn.active {
+  background: #348EF6;
+  border-color: #348EF6;
+  color: white;
+}
+
 .demo-content {
   flex: 1;
   display: flex;

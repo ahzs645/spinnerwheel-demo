@@ -47,3 +47,122 @@
     gap: 16px;
   }
 }
+
+/* ==========================================
+   Table Layout Styles
+   ========================================== */
+
+.spinner-wheel.--table {
+  max-width: 800px;
+}
+
+/* Spinner wheel table - the connected layout */
+.spinner-wheel-table {
+  position: relative;
+  width: 800px;
+  height: 512px;
+}
+
+/* SVG background - the table shape */
+.spinner-wheel-table__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Wheel positioned over circular part (right side) */
+.spinner-wheel-table__wheel {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+}
+
+/* Label positioned at top of rectangular part */
+.spinner-wheel-table__label {
+  position: absolute;
+  top: 72px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 70px;
+  z-index: 3;
+}
+
+/* Entries section positioned over rectangular part (left side) */
+.spinner-wheel-table__entries {
+  position: absolute;
+  top: 150px;
+  left: 28px;
+  width: 280px;
+  height: 270px;
+  display: flex;
+  flex-direction: column;
+  padding-left: 0;
+  padding-right: 10px;
+  padding-bottom: 15px;
+  z-index: 2;
+  overflow: visible;
+}
+
+.spinner-wheel-table__list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Responsive - vertical layout on narrow screens */
+@media (max-width: 900px) {
+  .spinner-wheel-table {
+    width: 100%;
+    max-width: 465px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  /* Hide SVG table background on narrow screens */
+  .spinner-wheel-table__bg {
+    display: none;
+  }
+
+  /* Label - first (order 1) */
+  .spinner-wheel-table__label {
+    position: relative;
+    top: auto;
+    left: auto;
+    justify-content: center;
+    width: 100%;
+    max-width: 465px;
+    margin-bottom: 20px;
+    order: 1;
+  }
+
+  /* Wheel section - second (order 2) */
+  .spinner-wheel-table__wheel {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    margin-bottom: 20px;
+    order: 2;
+  }
+
+  /* Entries section - third (order 3) */
+  .spinner-wheel-table__entries {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    max-width: 465px;
+    height: auto;
+    padding: 10px;
+    order: 3;
+  }
+}

@@ -7,6 +7,7 @@ export type {
   WheelSegment,
   CurrentSegment,
   ThemeVariant,
+  LayoutVariant,
   SpinnerWheelProps,
   SpinnerWheelCanvasProps,
   SpinnerWheelEntriesProps,

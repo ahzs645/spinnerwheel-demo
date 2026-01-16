@@ -58,8 +58,10 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
   // Generate wheel segments from entries
   // generateSegments handles the >60 entries case automatically
   const segments = useMemo(() => {
-    const maxTextLength = calculateMaxTextLength(Math.min(options.entries.length, MAX_SEGMENTS));
-    return generateSegments(options.entries, maxTextLength, options.colors);
+    const segmentCount = Math.min(options.entries.length, MAX_SEGMENTS);
+    const maxTextWidth = calculateMaxTextLength(segmentCount);
+    const fontSize = calculateFontSize(segmentCount);
+    return generateSegments(options.entries, maxTextWidth, fontSize, options.colors);
   }, [options.entries, options.colors]);
 
   // Start idle spin animation

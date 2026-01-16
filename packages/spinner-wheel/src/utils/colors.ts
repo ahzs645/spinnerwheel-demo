@@ -91,12 +91,51 @@ export function getSegmentColor(index: number, total: number, customColors?: str
 }
 
 /**
- * Truncate text to fit within specified character count
+ * Measure text width using canvas context
  */
-export function truncateText(text: string, maxLength: number): string {
+let measureCanvas: HTMLCanvasElement | null = null;
+let measureContext: CanvasRenderingContext2D | null = null;
+
+function getTextWidth(text: string, font: string): number {
+  if (!measureCanvas) {
+    measureCanvas = document.createElement('canvas');
+    measureContext = measureCanvas.getContext('2d');
+  }
+  if (!measureContext) return text.length * 10; // fallback
+  measureContext.font = font;
+  return measureContext.measureText(text).width;
+}
+
+/**
+ * Truncate text to fit within specified pixel width
+ * Uses binary search for efficiency (like the original implementation)
+ */
+export function truncateText(text: string, maxWidth: number, fontSize: number = 26): string {
   if (!text) return '';
-  if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength - 3) + '...';
+
+  const font = `bold ${fontSize}px Arial`;
+  const textWidth = getTextWidth(text, font);
+
+  // If text fits, return as-is
+  if (textWidth <= maxWidth) return text;
+
+  // Binary search to find optimal truncation point
+  let low = 0;
+  let high = text.length;
+
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    const truncated = text.substring(0, mid) + '...';
+    const width = getTextWidth(truncated, font);
+
+    if (width <= maxWidth) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+
+  return text.substring(0, low) + '...';
 }
 
 // Max segments before switching to rainbow mode (no text, no visible lines)
@@ -109,6 +148,7 @@ const MAX_SEGMENTS_WITH_TEXT = 60;
 export function generateSegments(
   entries: WheelEntry[],
   maxTextWidth: number = 121,
+  fontSize: number = 26,
   customColors?: string[]
 ): WheelSegment[] {
   const total = entries.length;
@@ -135,7 +175,7 @@ export function generateSegments(
     const color = getSegmentColor(index, total, customColors);
     return {
       fillStyle: color,
-      text: truncateText(entry.name, maxTextWidth),
+      text: truncateText(entry.name, maxTextWidth, fontSize),
       fullText: entry.name,
     };
   });

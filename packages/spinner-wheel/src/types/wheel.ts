@@ -22,6 +22,7 @@ export interface CurrentSegment {
 }
 
 export type ThemeVariant = 'white' | 'dark';
+export type LayoutVariant = 'default' | 'table';
 
 /**
  * Main SpinnerWheel component props (controlled)
@@ -44,6 +45,7 @@ export interface SpinnerWheelProps {
   // Configuration
   canvasSize?: number;
   variant?: ThemeVariant;
+  layout?: LayoutVariant;
   showEntryInput?: boolean;
   audioEnabled?: boolean;
   confettiEnabled?: boolean;
