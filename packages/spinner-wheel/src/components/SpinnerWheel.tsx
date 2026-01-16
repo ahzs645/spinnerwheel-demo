@@ -9,7 +9,7 @@ import { SpinnerWheelLabel } from './SpinnerWheelLabel';
 import { SpinnerWheelWinnerPopup } from './SpinnerWheelWinnerPopup';
 import { useAudio } from '../hooks/useAudio';
 import { DEFAULT_ENTRIES } from '../utils/colors';
-import type { SpinnerWheelProps, WheelSegment, WheelEntry, LayoutVariant } from '../types/wheel';
+import type { SpinnerWheelProps, WheelSegment, WheelEntry } from '../types/wheel';
 import './SpinnerWheel.css';
 
 export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
@@ -68,11 +68,17 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
         : DEFAULT_ENTRIES.find((e) => e.name === segment.fullText);
 
       if (winnerEntry) {
+        // Update current segment with winner's color for the popup
+        onSegmentChange?.({
+          style: segment.fillStyle,
+          text: segment.fullText || segment.text,
+        });
+
         audio.playCelebration();
         onSpinComplete(winnerEntry);
       }
     },
-    [entries, audio, onSpinComplete]
+    [entries, audio, onSpinComplete, onSegmentChange]
   );
 
   // Handle segment change during spin

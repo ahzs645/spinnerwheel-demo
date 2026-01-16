@@ -167,8 +167,12 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
           easing: 'Power1.easeOut',
           stopAngle,
           callbackFinished: (segment: WinwheelSegment & { fullText?: string }) => {
+            // Get the winner's segment color from our segments array for reliability
+            const winnerSegmentIndex = winnerIndex % segments.length;
+            const fillStyle = segment.fillStyle || segments[winnerSegmentIndex]?.fillStyle || '';
+
             onSpinComplete?.({
-              fillStyle: segment.fillStyle || '',
+              fillStyle,
               text: segment.text || '',
               fullText: segment.fullText || segment.text || '',
             });
@@ -191,8 +195,12 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
             const entryIndex = Math.floor(indicatedAngle / entryAngle) % entries.length;
             const entry = entries[entryIndex];
 
+            // Get fillStyle from segment, or from our segments array as fallback
+            const segmentIndex = Math.floor(indicatedAngle / (360 / segments.length)) % segments.length;
+            const fillStyle = segment?.fillStyle || segments[segmentIndex]?.fillStyle || '';
+
             onSegmentChange?.({
-              fillStyle: segment?.fillStyle || '',
+              fillStyle,
               text: entry?.name || segment?.text || '',
               fullText: entry?.name || segment?.fullText || '',
             });

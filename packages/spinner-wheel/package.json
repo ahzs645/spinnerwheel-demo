@@ -1,7 +1,17 @@
 {
-  "name": "@spinnerwheel/react",
+  "name": "@firstform/spinnerwheel",
   "version": "1.0.0",
   "description": "React spinner wheel component for random selection with animations",
+  "author": "ahzs645",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahzs645/spinnerwheel-demo.git",
+    "directory": "packages/spinner-wheel"
+  },
+  "homepage": "https://github.com/ahzs645/spinnerwheel-demo#readme",
+  "bugs": {
+    "url": "https://github.com/ahzs645/spinnerwheel-demo/issues"
+  },
   "main": "./dist/spinner-wheel.cjs.js",
   "module": "./dist/spinner-wheel.es.js",
   "types": "./dist/index.d.ts",
