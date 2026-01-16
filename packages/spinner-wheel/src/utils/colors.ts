@@ -210,14 +210,20 @@ export function generateSegments(
 ): WheelSegment[] {
   const total = entries.length;
 
-  // When > 60 entries: create 60 rainbow segments with no text
+  // When > 60 entries: create 60 segments with no text
   // strokeStyle matches fillStyle so lines are invisible
   if (total > MAX_SEGMENTS_WITH_TEXT) {
     return Array(MAX_SEGMENTS_WITH_TEXT)
       .fill(0)
       .map((_, index) => {
-        const hue = (index / MAX_SEGMENTS_WITH_TEXT) * 360;
-        const color = `hsla(${hue}, 80%, 50%, 1)`;
+        // Use custom colors if provided, otherwise generate HSL rainbow
+        let color: string;
+        if (customColors && customColors.length > 0) {
+          color = customColors[index % customColors.length];
+        } else {
+          const hue = (index / MAX_SEGMENTS_WITH_TEXT) * 360;
+          color = `hsla(${hue}, 80%, 50%, 1)`;
+        }
         return {
           fillStyle: color,
           strokeStyle: color, // Same as fill - makes lines invisible
