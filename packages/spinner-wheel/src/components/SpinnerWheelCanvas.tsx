@@ -9,6 +9,10 @@ import { DEFAULT_ENTRIES } from '../utils/colors';
 import type { SpinnerWheelCanvasProps, WheelSegment } from '../types/wheel';
 import './SpinnerWheelCanvas.css';
 
+// Import SVGs as raw strings for inline embedding
+import wheelRingSvg from '../assets/wheel-ring.svg?raw';
+import pointerStarSvg from '../assets/pointer-star.svg?raw';
+
 export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
   entries,
   isSpinning,
@@ -23,6 +27,8 @@ export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
   onTickSound,
   onSpin,
   className = '',
+  ringImage,
+  pointerImage,
 }) => {
   const uniqueId = useId().replace(/:/g, '');
   const canvasId = `wheel-canvas-${uniqueId}`;
@@ -93,11 +99,27 @@ export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
       {/* White circular background (visible on narrow screens) */}
       <div className="bg-spinner-wheel" />
 
-      {/* Wheel ring background */}
-      <img className="wheel-ring" src="/wheel-ring.svg" alt="wheel background" />
+      {/* Wheel ring background - inline SVG or custom image */}
+      {ringImage ? (
+        <img className="wheel-ring" src={ringImage} alt="wheel background" />
+      ) : (
+        <div
+          className="wheel-ring"
+          dangerouslySetInnerHTML={{ __html: wheelRingSvg }}
+          aria-label="wheel background"
+        />
+      )}
 
-      {/* Star pointer indicator */}
-      <img className="wheel-pointer" src="/pointer-star.svg" alt="pointer" />
+      {/* Star pointer indicator - inline SVG or custom image */}
+      {pointerImage ? (
+        <img className="wheel-pointer" src={pointerImage} alt="pointer" />
+      ) : (
+        <div
+          className="wheel-pointer"
+          dangerouslySetInnerHTML={{ __html: pointerStarSvg }}
+          aria-label="pointer"
+        />
+      )}
 
       {/* Spin button in center */}
       <div className="spin-btn-wrap">

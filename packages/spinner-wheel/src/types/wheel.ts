@@ -80,6 +80,10 @@ export interface SpinnerWheelCanvasProps {
   onTickSound?: () => void;
   onSpin?: () => void;
   className?: string;
+  /** Custom ring image URL (defaults to built-in SVG) */
+  ringImage?: string;
+  /** Custom pointer image URL (defaults to built-in SVG) */
+  pointerImage?: string;
 }
 
 /**
