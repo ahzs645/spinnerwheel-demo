@@ -19,14 +19,14 @@ export default defineConfig({
       fileName: (format) => `spinner-wheel.${format}.js`,
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'gsap', 'canvas-confetti', 'pako'],
+      external: ['react', 'react-dom', 'gsap', 'canvas-confetti', '@firstform/json-url/web-share'],
       output: {
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
           gsap: 'gsap',
           'canvas-confetti': 'confetti',
-          pako: 'pako',
+          '@firstform/json-url/web-share': 'JsonUrlWebShare',
         },
         assetFileNames: 'spinner-wheel.[ext]',
       },

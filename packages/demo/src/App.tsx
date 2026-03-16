@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { SpinnerWheel, useSpinnerWheelState } from '@spinnerwheel/react';
-import type { LayoutVariant, ColorTheme } from '@spinnerwheel/react';
+import { SpinnerWheel, useSpinnerWheelState } from '@firstform/spinnerwheel';
+import type { LayoutVariant, ColorTheme } from '@firstform/spinnerwheel';
 
 const COLOR_THEMES: ColorTheme[] = [
   'default', 'rainbow', 'sunset', 'ocean', 'forest', 'candy',

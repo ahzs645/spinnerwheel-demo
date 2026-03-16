@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@spinnerwheel/react': resolve(__dirname, '../spinner-wheel/src'),
+      '@firstform/spinnerwheel': resolve(__dirname, '../spinner-wheel/src'),
     },
   },
   server: {

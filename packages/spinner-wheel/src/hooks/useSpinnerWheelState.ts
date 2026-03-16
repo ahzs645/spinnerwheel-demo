@@ -17,13 +17,7 @@ export function useSpinnerWheelState(
   const { initialEntries, syncToUrl = false, onWinnerSelected } = options;
 
   // Core state
-  const [entries, setEntriesInternal] = useState<WheelEntry[]>(() => {
-    if (syncToUrl && typeof window !== 'undefined') {
-      const urlEntries = parseEntriesFromUrl();
-      if (urlEntries.length > 0) return urlEntries;
-    }
-    return initialEntries || [];
-  });
+  const [entries, setEntriesInternal] = useState<WheelEntry[]>(initialEntries || []);
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [winner, setWinner] = useState<WheelEntry | null>(null);
@@ -45,16 +39,27 @@ export function useSpinnerWheelState(
     }, 300)
   );
 
+  // Load entries from URL on mount
+  useEffect(() => {
+    if (!syncToUrl || typeof window === 'undefined') return;
+
+    let cancelled = false;
+    parseEntriesFromUrl().then((urlEntries) => {
+      if (!cancelled && urlEntries.length > 0) {
+        isInitializedFromUrl.current = true;
+        setEntriesInternal(urlEntries);
+      }
+    });
+
+    return () => { cancelled = true; };
+  }, [syncToUrl]);
+
   // URL sync effect
   useEffect(() => {
     if (!syncToUrl || typeof window === 'undefined') return;
 
-    // Skip first update if loaded from URL
-    if (!isInitializedFromUrl.current) {
-      isInitializedFromUrl.current = true;
-      const urlEntries = parseEntriesFromUrl();
-      if (urlEntries.length > 0) return;
-    }
+    // Skip URL update until initial load from URL is done
+    if (!isInitializedFromUrl.current) return;
 
     debouncedUrlUpdate.current(entries);
   }, [entries, syncToUrl]);
