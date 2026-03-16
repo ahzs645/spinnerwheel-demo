@@ -170,6 +170,8 @@ export interface UseSpinnerWheelStateReturn {
  */
 export interface UseAudioOptions {
   enabled?: boolean;
+  tickPath?: string;
+  celebrationPath?: string;
   tickVolume?: number;
   celebrationVolume?: number;
 }

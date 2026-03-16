@@ -11,7 +11,13 @@ const DEFAULT_TICK_PATH = '/media/spinner-wheel-tick.mp3';
 const DEFAULT_CELEBRATION_PATH = '/media/spinner-wheel-celebration.mp3';
 
 export function useAudio(options: UseAudioOptions = {}): UseAudioReturn {
-  const { enabled = true, tickVolume = 0.5, celebrationVolume = 0.7 } = options;
+  const {
+    enabled = true,
+    tickPath = DEFAULT_TICK_PATH,
+    celebrationPath = DEFAULT_CELEBRATION_PATH,
+    tickVolume = 0.5,
+    celebrationVolume = 0.7,
+  } = options;
 
   const [isEnabled, setIsEnabled] = useState(enabled);
   const audioManagerRef = useRef<AudioManager | null>(null);
@@ -20,7 +26,7 @@ export function useAudio(options: UseAudioOptions = {}): UseAudioReturn {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    audioManagerRef.current = createAudioManager(DEFAULT_TICK_PATH, DEFAULT_CELEBRATION_PATH);
+    audioManagerRef.current = createAudioManager(tickPath, celebrationPath);
     audioManagerRef.current.setVolume(tickVolume, celebrationVolume);
 
     return () => {
