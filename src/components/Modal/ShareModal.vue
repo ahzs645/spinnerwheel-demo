@@ -68,6 +68,7 @@ export default {
   data() {
     return {
       copied: false,
+      shareUrl: '',
     }
   },
 
@@ -75,22 +76,36 @@ export default {
     entries() {
       return this.$store.getters['wheel/entries']
     },
-    shareUrl() {
-      if (this.url) return this.url
-      // Generate a clean shareable URL with entries
-      return getShareableUrl(this.entries)
-    },
   },
 
   watch: {
-    show(newVal) {
-      if (newVal) {
-        this.copied = false
-      }
+    show: {
+      immediate: true,
+      async handler(newVal) {
+        if (newVal) {
+          this.copied = false
+          await this.updateShareUrl()
+        }
+      },
+    },
+    entries: {
+      async handler() {
+        if (this.show) {
+          await this.updateShareUrl()
+        }
+      },
     },
   },
 
   methods: {
+    async updateShareUrl() {
+      if (this.url) {
+        this.shareUrl = this.url
+      } else {
+        this.shareUrl = await getShareableUrl(this.entries)
+      }
+    },
+
     selectAll() {
       this.$refs.input.select()
     },

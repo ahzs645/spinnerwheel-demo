@@ -172,10 +172,10 @@ const mutations = {
 const actions = {
   /**
    * Initialize store from URL parameters
-   * Supports both compressed (?s=...) and legacy (?entries=...) formats
+   * Supports both compressed (?s=...) and pipe-separated (?entries=...) formats
    */
-  initFromUrl({ commit }) {
-    const entries = parseEntriesFromUrl()
+  async initFromUrl({ commit }) {
+    const entries = await parseEntriesFromUrl()
 
     if (entries.length > 0) {
       commit('SET_ENTRIES', entries)

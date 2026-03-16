@@ -2,7 +2,14 @@
  * Utility helper functions for the Spinner Wheel
  */
 
-import pako from 'pako'
+import createWebShareEngine from '@firstform/json-url/web-share'
+
+// Threshold (in URI-encoded characters) below which we skip compression
+// and use the human-readable pipe-separated format instead
+const PLAIN_TEXT_THRESHOLD = 2000
+
+// Create the json-url engine once at module level
+const engine = createWebShareEngine()
 
 /**
  * Format a number with locale-specific formatting
@@ -151,62 +158,42 @@ export function serializeEntriesToUrl(entries) {
 }
 
 /**
- * Compress and base64-encode entry names for compact URL sharing
+ * Compress entry names using json-url for compact URL sharing
+ * Returns null if data is below the plain text threshold (use readable format instead)
  * @param {Array} entries - Array of entry objects with name property
- * @returns {string} Compressed, base64-encoded string
+ * @returns {Promise<string|null>} Compressed token string, or null if below threshold
  */
-export function compressEntries(entries) {
+export async function compressEntries(entries) {
   if (!entries || entries.length === 0) return ''
 
   try {
-    // Extract just the names as a simple array
     const names = entries.map((e) => e.name)
-    const jsonString = JSON.stringify(names)
 
-    // Compress using deflate
-    const compressed = pako.deflate(jsonString)
+    // Skip compression when the data is small enough for a readable URL
+    const rawencoded = encodeURIComponent(JSON.stringify(names)).length
+    if (rawencoded <= PLAIN_TEXT_THRESHOLD) {
+      return null
+    }
 
-    // Convert to base64 using URL-safe characters
-    const base64 = btoa(String.fromCharCode.apply(null, compressed))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '') // Remove padding
-
-    return base64
+    return await engine.compress(names)
   } catch (e) {
     console.error('Failed to compress entries:', e)
-    // Fallback to pipe-separated format
     return null
   }
 }
 
 /**
- * Decompress base64-encoded entries back to array
- * @param {string} compressed - Compressed base64 string
- * @returns {Array} Array of entry objects
+ * Decompress a json-url token back to entry objects
+ * @param {string} compressed - Compressed token string
+ * @returns {Promise<Array>} Array of entry objects
  */
-export function decompressEntries(compressed) {
+export async function decompressEntries(compressed) {
   if (!compressed) return []
 
   try {
-    // Restore base64 padding and characters
-    let base64 = compressed.replace(/-/g, '+').replace(/_/g, '/')
-    while (base64.length % 4) {
-      base64 += '='
-    }
+    const names = await engine.tryDecompress(compressed, [])
+    if (!Array.isArray(names)) return []
 
-    // Decode base64 to binary
-    const binary = atob(base64)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i)
-    }
-
-    // Decompress
-    const decompressed = pako.inflate(bytes, { to: 'string' })
-    const names = JSON.parse(decompressed)
-
-    // Convert back to entry objects
     return names.map((name) => ({
       id: makeId(),
       name,
@@ -222,7 +209,7 @@ export function decompressEntries(compressed) {
  * Uses compression only when it results in a shorter URL
  * @param {Array} entries - Array of entry objects
  */
-export function updateUrlWithEntries(entries) {
+export async function updateUrlWithEntries(entries) {
   const url = new URL(window.location.href)
 
   // Clear both old and new format params
@@ -231,9 +218,10 @@ export function updateUrlWithEntries(entries) {
 
   if (entries && entries.length > 0) {
     const legacyString = serializeEntriesToUrl(entries)
-    const compressed = compressEntries(entries)
+    const compressed = await compressEntries(entries)
 
-    // Use whichever format is shorter (compression has overhead for small data)
+    // compressConditional returns null when data is below plainTextThreshold
+    // In that case, use the human-readable pipe-separated format
     if (compressed && compressed.length < legacyString.length) {
       url.searchParams.set('s', compressed)
     } else {
@@ -249,16 +237,16 @@ export function updateUrlWithEntries(entries) {
  * Get a shareable URL with current entries
  * Uses compression only when it results in a shorter URL
  * @param {Array} entries - Array of entry objects
- * @returns {string} Full shareable URL
+ * @returns {Promise<string>} Full shareable URL
  */
-export function getShareableUrl(entries) {
+export async function getShareableUrl(entries) {
   const url = new URL(window.location.origin + window.location.pathname)
 
   if (entries && entries.length > 0) {
     const legacyString = serializeEntriesToUrl(entries)
-    const compressed = compressEntries(entries)
+    const compressed = await compressEntries(entries)
 
-    // Use whichever format is shorter
+    // compressConditional returns null when data is below plainTextThreshold
     if (compressed && compressed.length < legacyString.length) {
       url.searchParams.set('s', compressed)
     } else {
@@ -270,12 +258,12 @@ export function getShareableUrl(entries) {
 }
 
 /**
- * Parse entries from URL - supports both legacy and compressed formats
+ * Parse entries from URL - supports both json-url compressed and pipe-separated formats
  * @param {string} url - URL to parse (default: current URL)
- * @returns {Array} Array of entry objects
+ * @returns {Promise<Array>} Array of entry objects
  */
-export function parseEntriesFromUrl(url) {
-  // Check for compressed format first (new)
+export async function parseEntriesFromUrl(url) {
+  // Check for compressed format first
   const compressed = getParamValue('s', url)
   if (compressed) {
     return decompressEntries(compressed)
