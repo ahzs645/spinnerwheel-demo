@@ -45,8 +45,9 @@ export function useSpinnerWheelState(
 
     let cancelled = false;
     parseEntriesFromUrl().then((urlEntries) => {
-      if (!cancelled && urlEntries.length > 0) {
-        isInitializedFromUrl.current = true;
+      if (cancelled) return;
+      isInitializedFromUrl.current = true;
+      if (urlEntries.length > 0) {
         setEntriesInternal(urlEntries);
       }
     });
