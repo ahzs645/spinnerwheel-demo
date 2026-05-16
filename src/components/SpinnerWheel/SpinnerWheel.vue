@@ -1,5 +1,5 @@
 <template>
-  <div class="wheel-canvas">
+  <div class="wheel-canvas" :class="{ 'is-spinning': wheelSpinning }">
     <!-- White circular background (visible on narrow screens) -->
     <div class="bg-spinner-wheel"></div>
 
@@ -72,7 +72,6 @@ export default {
   data() {
     return {
       theWheel: null,
-      prevEntries: null,
       audioManager: null,
       winnerIndex: -1,
     }
@@ -90,18 +89,27 @@ export default {
       }
       return this.entries
     },
+
+    /**
+     * Cheap signature of just what affects the wheel face. Only the first
+     * MAX_SEGMENTS entries are rendered, so we only hash those — keeps the
+     * watcher cost O(MAX_SEGMENTS) instead of O(entries.length).
+     */
+    wheelFaceSignature() {
+      const entries = this.displayEntries
+      const visible = Math.min(entries.length, MAX_SEGMENTS)
+      let sig = entries.length + '|'
+      for (let i = 0; i < visible; i++) {
+        const e = entries[i]
+        sig += (e.id || i) + ':' + e.name + '\n'
+      }
+      return sig
+    },
   },
 
   watch: {
-    entries: {
-      handler(newEntries) {
-        const serialized = JSON.stringify(newEntries)
-        if (serialized !== this.prevEntries) {
-          this.initWheel()
-          this.prevEntries = serialized
-        }
-      },
-      deep: true,
+    wheelFaceSignature() {
+      this.initWheel()
     },
   },
 
@@ -441,8 +449,21 @@ canvas {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  /* translateZ(0) promotes the canvas to its own compositor layer so DOM
+     shadows above/behind don't re-rasterize when canvas contents update. */
+  transform: translate(-50%, -50%) translateZ(0);
   border-radius: 50%;
+  will-change: contents;
+  backface-visibility: hidden;
+}
+
+/* While the wheel is spinning, drop expensive shadows on adjacent layers
+   so iOS Safari doesn't recomposite them on every canvas repaint. */
+.wheel-canvas.is-spinning .spin-btn-wrap {
+  box-shadow: none;
+}
+.wheel-canvas.is-spinning .bg-spinner-wheel {
+  box-shadow: none;
 }
 
 .canvas-fallback {

@@ -208,6 +208,7 @@ function winwheelResize() {
   }
 
   winwheelToDrawDuringAnimation.scaleFactor = scaleFactor
+  winwheelToDrawDuringAnimation.invalidateFaceCache()
   winwheelToDrawDuringAnimation.draw()
 }
 
@@ -360,6 +361,57 @@ export class Winwheel {
       currentAngle += this.segments[i].size ?? autoSize
       this.segments[i].endAngle = currentAngle
     }
+
+    this._faceCacheValid = false
+  }
+
+  /**
+   * Mark the offscreen face cache as stale so the next draw rebuilds it.
+   * The face cache renders segments + text once at rotationAngle=0; per-frame
+   * spinning then only needs to clear + rotate + drawImage the cache.
+   */
+  invalidateFaceCache() {
+    this._faceCacheValid = false
+  }
+
+  /**
+   * Build or reuse the offscreen "face" canvas. The face is rendered at
+   * rotationAngle=0; the main draw() rotates the cached image per frame.
+   */
+  _ensureFaceCache() {
+    if (!this.canvas) return
+
+    const w = this.canvas.width
+    const h = this.canvas.height
+
+    if (!this._faceCache) {
+      this._faceCache = document.createElement('canvas')
+      this._faceCacheValid = false
+    }
+    if (this._faceCache.width !== w || this._faceCache.height !== h) {
+      this._faceCache.width = w
+      this._faceCache.height = h
+      this._faceCacheValid = false
+    }
+
+    if (this._faceCacheValid) return
+
+    const cacheCtx = this._faceCache.getContext('2d')
+    cacheCtx.clearRect(0, 0, w, h)
+
+    const realCtx = this.ctx
+    const realRotation = this.rotationAngle
+    this.ctx = cacheCtx
+    this.rotationAngle = 0
+
+    this.drawSegments()
+    if (this.drawText) {
+      this.drawSegmentText()
+    }
+
+    this.ctx = realCtx
+    this.rotationAngle = realRotation
+    this._faceCacheValid = true
   }
 
   /**
@@ -372,7 +424,10 @@ export class Winwheel {
   }
 
   /**
-   * Draw the wheel
+   * Draw the wheel.
+   * Builds an offscreen "face" cache on first call (and when invalidated),
+   * then per frame just clears, rotates, and blits the cache — O(1) per frame
+   * instead of O(N) segments + O(N) text draws.
    */
   draw(clearCanvas) {
     if (!this.ctx) return
@@ -381,10 +436,23 @@ export class Winwheel {
       this.clearCanvas()
     }
 
-    this.drawSegments()
+    this._ensureFaceCache()
 
-    if (this.drawText) {
-      this.drawSegmentText()
+    if (this._faceCache) {
+      const centerX = this.centerX * this.scaleFactor
+      const centerY = this.centerY * this.scaleFactor
+
+      this.ctx.save()
+      this.ctx.translate(centerX, centerY)
+      this.ctx.rotate(this.degToRad(this.rotationAngle))
+      this.ctx.translate(-centerX, -centerY)
+      this.ctx.drawImage(this._faceCache, 0, 0)
+      this.ctx.restore()
+    } else {
+      this.drawSegments()
+      if (this.drawText) {
+        this.drawSegmentText()
+      }
     }
 
     if (this.pointerGuide.display) {
@@ -509,10 +577,17 @@ export class Winwheel {
       const fontFamily = segment.textFontFamily ?? this.textFontFamily
       let fontSize = segment.textFontSize ?? this.textFontSize
       const fontWeight = segment.textFontWeight ?? this.textFontWeight
-      const orientation = segment.textOrientation ?? this.textOrientation
+      let orientation = segment.textOrientation ?? this.textOrientation
       const alignment = segment.textAlignment ?? this.textAlignment
       const direction = segment.textDirection ?? this.textDirection
       let margin = segment.textMargin ?? this.textMargin
+
+      // Curved text is per-character (O(text length) save/rotate/restore per
+      // segment) and is the most expensive path on iOS. Fall back to horizontal
+      // when there are too many segments to keep things responsive.
+      if (orientation === 'curved' && this.numSegments > Winwheel.MAX_CURVED_TEXT_SEGMENTS) {
+        orientation = 'horizontal'
+      }
       const fillStyle = segment.textFillStyle ?? this.textFillStyle
       const strokeStyle = segment.textStrokeStyle ?? this.textStrokeStyle
       const lineWidth = segment.textLineWidth ?? this.textLineWidth
@@ -1216,5 +1291,8 @@ export class Winwheel {
     return 0
   }
 }
+
+// Above this segment count, curved text is forced to horizontal for perf.
+Winwheel.MAX_CURVED_TEXT_SEGMENTS = 150
 
 export default Winwheel
