@@ -30,6 +30,23 @@
         </button>
       </div>
       <p class="entries__input-hint">Enter entries separated by a comma</p>
+
+      <!-- Test helpers: bulk-add random entries to exercise large wheels -->
+      <div class="entries__bulk">
+        <span class="entries__bulk-label">Add random:</span>
+        <button
+          type="button"
+          class="entries__bulk-btn"
+          :disabled="wheelSpinning"
+          @click="addRandomEntries(50)"
+        >+ 50</button>
+        <button
+          type="button"
+          class="entries__bulk-btn"
+          :disabled="wheelSpinning"
+          @click="addRandomEntries(500)"
+        >+ 500</button>
+      </div>
     </div>
 
     <!-- Entry list -->
@@ -134,6 +151,38 @@ export default {
         this.newEntry = this.newEntry.substring(0, this.limitEntryLength)
       }
     },
+
+    addRandomEntries(count) {
+      if (this.wheelSpinning) return
+
+      const adjectives = [
+        'Swift', 'Brave', 'Lucky', 'Silent', 'Mighty', 'Wild', 'Cosmic', 'Iron',
+        'Hidden', 'Shiny', 'Crimson', 'Golden', 'Frosty', 'Rapid', 'Calm',
+        'Eager', 'Fuzzy', 'Bold', 'Quiet', 'Jolly',
+      ]
+      const nouns = [
+        'Tiger', 'Falcon', 'Otter', 'Comet', 'Panda', 'Wolf', 'Dragon', 'Robot',
+        'Phoenix', 'Knight', 'Ninja', 'Pirate', 'Wizard', 'Captain', 'Ranger',
+        'Hunter', 'Scholar', 'Pilot', 'Sailor', 'Bard',
+      ]
+      const start = this.entries.length + 1
+      const newEntries = new Array(count)
+      for (let i = 0; i < count; i++) {
+        const adj = adjectives[Math.floor(Math.random() * adjectives.length)]
+        const noun = nouns[Math.floor(Math.random() * nouns.length)]
+        newEntries[i] = {
+          id: makeId(),
+          name: `${adj} ${noun} ${start + i}`,
+        }
+      }
+      this.$store.commit('wheel/ADD_ENTRIES', newEntries)
+
+      gaTrackEvent(
+        'Spinner Wheel Page',
+        'Spinner Wheel > Add random entries > Success',
+        `${count} entries`
+      )
+    },
   },
 }
 </script>
@@ -196,6 +245,50 @@ export default {
   margin-top: 6px;
   font-size: 13px;
   color: #999;
+}
+
+.entries__bulk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.entries__bulk-label {
+  font-size: 12px;
+  color: #999;
+}
+
+.entries__bulk-btn {
+  padding: 3px 10px;
+  background: transparent;
+  color: #348EF6;
+  border: 1px solid #c9dffb;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.entries__bulk-btn:hover:not(:disabled) {
+  background: #348EF6;
+  color: #fff;
+  border-color: #348EF6;
+}
+
+.entries__bulk-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.entries.--dark .entries__bulk-label {
+  color: #bbb;
+}
+
+.entries.--dark .entries__bulk-btn {
+  color: #6fb1ff;
+  border-color: #3d5a7a;
 }
 
 .entries__input-limit {
