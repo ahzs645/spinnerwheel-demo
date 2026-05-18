@@ -110,8 +110,21 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  /* translateZ(0) promotes the canvas to its own compositor layer so DOM
+     shadows above/behind don't re-rasterize when canvas contents update. */
+  transform: translate(-50%, -50%) translateZ(0);
   border-radius: 50%;
+  will-change: contents;
+  backface-visibility: hidden;
+}
+
+/* While the wheel is spinning, drop expensive shadows on adjacent layers
+   so iOS Safari doesn't recomposite them on every canvas repaint. */
+.wheel-canvas.is-spinning .spin-btn-wrap {
+  box-shadow: none;
+}
+.wheel-canvas.is-spinning .bg-spinner-wheel {
+  box-shadow: none;
 }
 
 .wheel-canvas .canvas-fallback {

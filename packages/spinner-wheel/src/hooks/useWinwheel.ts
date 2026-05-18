@@ -48,9 +48,24 @@ function calculateMaxTextLength(count: number): number {
   return 121 - Math.floor(count / 4) * 1.125;
 }
 
+/**
+ * Cheap signature of just what affects the wheel face. Only the first
+ * MAX_SEGMENTS entries are rendered, so we only hash those — keeps the
+ * effect cost O(MAX_SEGMENTS) instead of O(entries.length).
+ */
+function wheelFaceSignature(entries: WheelEntry[]): string {
+  const visible = Math.min(entries.length, MAX_SEGMENTS);
+  let sig = entries.length + '|';
+  for (let i = 0; i < visible; i++) {
+    const e = entries[i];
+    sig += (e.id || i) + ':' + e.name + '\n';
+  }
+  return sig;
+}
+
 export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
   const wheelRef = useRef<WinwheelInstance | null>(null);
-  const prevEntriesRef = useRef<string>('');
+  const prevSignatureRef = useRef<string>('');
   const optionsRef = useRef(options);
 
   // Keep options ref updated
@@ -230,9 +245,9 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
 
   // Initialize/reinitialize wheel when entries change
   useEffect(() => {
-    const serialized = JSON.stringify(options.entries);
-    if (serialized !== prevEntriesRef.current) {
-      prevEntriesRef.current = serialized;
+    const signature = wheelFaceSignature(options.entries);
+    if (signature !== prevSignatureRef.current) {
+      prevSignatureRef.current = signature;
       // Use requestAnimationFrame to ensure canvas is in DOM
       const rafId = requestAnimationFrame(() => {
         startIdleSpin();

@@ -108,7 +108,7 @@ export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
   };
 
   return (
-    <div className={`wheel-canvas ${className}`}>
+    <div className={`wheel-canvas ${isSpinning ? 'is-spinning' : ''} ${className}`}>
       {/* White circular background (visible on narrow screens) */}
       <div className="bg-spinner-wheel" />
 
