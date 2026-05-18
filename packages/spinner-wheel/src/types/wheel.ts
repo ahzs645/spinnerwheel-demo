@@ -51,6 +51,14 @@ export interface SpinnerWheelProps {
   audioEnabled?: boolean;
   confettiEnabled?: boolean;
 
+  // Audio path overrides (forwarded to useAudio). Useful when the app is
+  // hosted under a non-root base path and the default `/media/...` URLs
+  // won't resolve.
+  tickPath?: string;
+  celebrationPath?: string;
+  tickVolume?: number;
+  celebrationVolume?: number;
+
   // Customization
   colors?: string[];
   colorTheme?: ColorTheme;

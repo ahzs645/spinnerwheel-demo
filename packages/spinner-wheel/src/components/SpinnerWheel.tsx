@@ -39,6 +39,10 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
   showEntryInput = true,
   audioEnabled = true,
   confettiEnabled = true,
+  tickPath,
+  celebrationPath,
+  tickVolume,
+  celebrationVolume,
 
   // Customization
   colors,
@@ -51,7 +55,13 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
   className = '',
   style,
 }) => {
-  const audio = useAudio({ enabled: audioEnabled });
+  const audio = useAudio({
+    enabled: audioEnabled,
+    tickPath,
+    celebrationPath,
+    tickVolume,
+    celebrationVolume,
+  });
 
   // Imperative handle for the label — lets us update its DOM per Winwheel tick
   // without re-rendering this component (and its children) every frame.
