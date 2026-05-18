@@ -12,6 +12,19 @@
   overflow: visible;
 }
 
+/* While the wheel is spinning:
+   1. Suppress the 0.3s `transition: all` so per-tick imperative color writes
+      don't queue overlapping color/shadow transitions.
+   2. Drop the colored 20px box-shadow. The shadow color tracks the segment,
+      so leaving it on means a large (~350x60 + 20px halo) alpha-blended paint
+      region is re-rasterized every Winwheel tick — that was the cause of the
+      80–120ms composite spikes Safari logged. The shadow returns the instant
+      the spin ends. */
+.spinner-wheel.is-spinning .spinner-wheel-label {
+  transition: none;
+  box-shadow: none !important;
+}
+
 /* Theme variants - default/initial state (no text) */
 .spinner-wheel-label.--white {
   background-color: #ffffff;

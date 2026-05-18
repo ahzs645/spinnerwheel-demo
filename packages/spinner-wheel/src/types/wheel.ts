@@ -112,6 +112,15 @@ export interface SpinnerWheelLabelProps {
 }
 
 /**
+ * Imperative handle exposed by SpinnerWheelLabel — used to update the label
+ * DOM directly during a spin without forcing a React re-render of the parent
+ * tree every animation frame.
+ */
+export interface SpinnerWheelLabelHandle {
+  setSegment: (text: string, backgroundColor: string) => void;
+}
+
+/**
  * Spin button props
  */
 export interface SpinnerWheelSpinButtonProps {

@@ -367,6 +367,7 @@ export class Winwheel {
 
   invalidateFaceCache() {
     this._faceCacheValid = false
+    this._screenFaceValid = false
   }
 
   _ensureFaceCache() {
@@ -403,6 +404,8 @@ export class Winwheel {
     this.ctx = realCtx
     this.rotationAngle = realRotation
     this._faceCacheValid = true
+    // Offscreen content just changed — the on-screen blit is now stale.
+    this._screenFaceValid = false
   }
 
   /**
@@ -412,12 +415,19 @@ export class Winwheel {
     if (this.ctx) {
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
     }
+    this._screenFaceValid = false
   }
 
   /**
-   * Draw the wheel. Builds an offscreen face cache on first call (and when
-   * invalidated), then per frame just clears, rotates, and blits the cache —
-   * O(1) per frame instead of O(N) segments + O(N) text draws.
+   * Draw the wheel.
+   *
+   * Strategy: render segments + text to an offscreen face canvas once, blit
+   * that face to the on-screen canvas once (at rotation 0), then on every
+   * tick just update the canvas DOM element's CSS transform to rotate it.
+   *
+   * This keeps the on-screen canvas pixels static, so Safari/WebKit keeps the
+   * canvas in a GPU layer and the per-frame rotation is handled by the
+   * compositor — no canvas re-upload, no ctx.rotate+drawImage per frame.
    */
   draw(clearCanvas) {
     if (!this.ctx) return
@@ -428,25 +438,40 @@ export class Winwheel {
 
     this._ensureFaceCache()
 
-    if (this._faceCache) {
+    if (this._faceCache && this.canvas && !this.pointerGuide.display) {
+      if (!this._screenFaceValid) {
+        // Blit the face to the on-screen canvas once at rotation 0.
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
+        this.ctx.drawImage(this._faceCache, 0, 0)
+        this._screenFaceValid = true
+      }
+      // Drive rotation via a CSS custom property so the transform formula
+      // (including responsive overrides) stays in the stylesheet.
+      this.canvas.style.setProperty(
+        '--wheel-rotation',
+        `${this.rotationAngle % 360}deg`
+      )
+    } else {
+      // Fallback path: no face cache, or pointer-guide debug overlay is on.
+      this.ctx.save()
       const centerX = this.centerX * this.scaleFactor
       const centerY = this.centerY * this.scaleFactor
-
-      this.ctx.save()
       this.ctx.translate(centerX, centerY)
       this.ctx.rotate(this.degToRad(this.rotationAngle))
       this.ctx.translate(-centerX, -centerY)
-      this.ctx.drawImage(this._faceCache, 0, 0)
-      this.ctx.restore()
-    } else {
-      this.drawSegments()
-      if (this.drawText) {
-        this.drawSegmentText()
+      if (this._faceCache) {
+        this.ctx.drawImage(this._faceCache, 0, 0)
+      } else {
+        this.drawSegments()
+        if (this.drawText) {
+          this.drawSegmentText()
+        }
       }
-    }
+      this.ctx.restore()
 
-    if (this.pointerGuide.display) {
-      this.drawPointerGuide()
+      if (this.pointerGuide.display) {
+        this.drawPointerGuide()
+      }
     }
   }
 

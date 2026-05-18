@@ -128,6 +128,10 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
         duration: 1000,
         spins: 10,
         easing: 'Linear.easeNone',
+        // Don't clear the on-screen canvas per tick — Winwheel.draw() now
+        // keeps the face static on the canvas and rotates the DOM element
+        // via CSS transform instead.
+        clearTheCanvas: false,
       },
     }) as WinwheelInstance;
 
@@ -181,6 +185,8 @@ export function useWinwheel(options: UseWinwheelOptions): UseWinwheelReturn {
           spins: spinRevolutions,
           easing: 'Power1.easeOut',
           stopAngle,
+          // Don't clear the on-screen canvas per tick — see startIdleSpin.
+          clearTheCanvas: false,
           callbackFinished: (segment: WinwheelSegment & { fullText?: string }) => {
             // Get the winner's segment color from our segments array for reliability
             const winnerSegmentIndex = winnerIndex % segments.length;

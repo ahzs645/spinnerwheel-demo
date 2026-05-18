@@ -75,7 +75,7 @@
     position: relative;
     top: auto;
     left: auto;
-    transform: none;
+    transform: rotate(var(--wheel-rotation, 0deg));
   }
 }
 
@@ -105,17 +105,15 @@
   box-shadow: 0 7px 0 2px rgba(0, 0, 0, 0.13);
 }
 
-/* Canvas positioning */
+/* Canvas positioning. Rotation is driven by a CSS custom property updated
+   imperatively from Winwheel — keeping pixels static lets Safari keep the
+   canvas in a GPU layer instead of re-uploading it every frame. */
 .wheel-canvas canvas {
   position: absolute;
   top: 50%;
   left: 50%;
-  /* translateZ(0) promotes the canvas to its own compositor layer so DOM
-     shadows above/behind don't re-rasterize when canvas contents update. */
-  transform: translate(-50%, -50%) translateZ(0);
+  transform: translate(-50%, -50%) rotate(var(--wheel-rotation, 0deg));
   border-radius: 50%;
-  will-change: contents;
-  backface-visibility: hidden;
 }
 
 /* While the wheel is spinning, drop expensive shadows on adjacent layers

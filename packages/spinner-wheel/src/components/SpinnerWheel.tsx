@@ -2,14 +2,19 @@
  * Main SpinnerWheel component - orchestrates all sub-components
  */
 
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { SpinnerWheelCanvas } from './SpinnerWheelCanvas';
 import { SpinnerWheelEntries } from './SpinnerWheelEntries';
 import { SpinnerWheelLabel } from './SpinnerWheelLabel';
 import { SpinnerWheelWinnerPopup } from './SpinnerWheelWinnerPopup';
 import { useAudio } from '../hooks/useAudio';
 import { DEFAULT_ENTRIES } from '../utils/colors';
-import type { SpinnerWheelProps, WheelSegment, WheelEntry } from '../types/wheel';
+import type {
+  SpinnerWheelProps,
+  WheelSegment,
+  WheelEntry,
+  SpinnerWheelLabelHandle,
+} from '../types/wheel';
 import './SpinnerWheel.css';
 
 export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
@@ -48,6 +53,10 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
 }) => {
   const audio = useAudio({ enabled: audioEnabled });
 
+  // Imperative handle for the label — lets us update its DOM per Winwheel tick
+  // without re-rendering this component (and its children) every frame.
+  const labelRef = useRef<SpinnerWheelLabelHandle>(null);
+
   // Display entries (show defaults if empty)
   const displayEntries = useMemo(() => {
     return entries.length > 0 ? entries : DEFAULT_ENTRIES;
@@ -81,16 +90,18 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
     [entries, audio, onSpinComplete, onSegmentChange]
   );
 
-  // Handle segment change during spin
-  const handleSegmentChange = useCallback(
-    (segment: WheelSegment) => {
-      onSegmentChange?.({
-        style: segment.fillStyle,
-        text: segment.fullText || segment.text,
-      });
-    },
-    [onSegmentChange]
-  );
+  // Handle segment change during spin.
+  // Mutate the label DOM directly via its imperative handle — going through
+  // `onSegmentChange` (and thus React state in the parent) every Winwheel tick
+  // was driving 1.77s of composite + 438 style recalcs per spin on Safari.
+  // The public `onSegmentChange` prop still fires once at spin completion,
+  // from `handleSpinComplete` below.
+  const handleSegmentChange = useCallback((segment: WheelSegment) => {
+    labelRef.current?.setSegment(
+      segment.fullText || segment.text,
+      segment.fillStyle
+    );
+  }, []);
 
   // Handle adding entries
   const handleAddEntries = useCallback(
@@ -109,10 +120,12 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
     [entries, onEntriesChange]
   );
 
+  const spinningCls = isSpinning ? 'is-spinning' : '';
+
   // Table layout with SVG background
   if (layout === 'table') {
     return (
-      <div className={`spinner-wheel --${variant} --table ${className}`} style={style}>
+      <div className={`spinner-wheel --${variant} --table ${spinningCls} ${className}`} style={style}>
         <div className="spinner-wheel-table">
           {/* SVG background shape connecting entries to wheel */}
           <svg
@@ -144,6 +157,7 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
           {/* Label positioned at top of rectangular part */}
           <div className="spinner-wheel-table__label">
             <SpinnerWheelLabel
+              ref={labelRef}
               text={currentSegment.text}
               backgroundColor={currentSegment.style}
               showWinner={showWinnerPopup}
@@ -200,12 +214,13 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
 
   // Default layout
   return (
-    <div className={`spinner-wheel --${variant} ${className}`} style={style}>
+    <div className={`spinner-wheel --${variant} ${spinningCls} ${className}`} style={style}>
       <div className="spinner-wheel__layout">
         {/* Left side - Wheel */}
         <div className="spinner-wheel__wheel-section">
           {/* Label display */}
           <SpinnerWheelLabel
+            ref={labelRef}
             text={currentSegment.text}
             backgroundColor={currentSegment.style}
             showWinner={showWinnerPopup}
