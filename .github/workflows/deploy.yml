@@ -36,9 +36,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Build spinner-wheel library
-        run: pnpm --filter @spinnerwheel/react build
-
       - name: Build demo app
         run: pnpm --filter @spinnerwheel/demo build
         env:

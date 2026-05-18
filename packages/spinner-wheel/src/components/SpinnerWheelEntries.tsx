@@ -68,6 +68,35 @@ export const SpinnerWheelEntries: React.FC<SpinnerWheelEntriesProps> = ({
     [isSpinning, onRemove]
   );
 
+  const addRandomEntries = useCallback(
+    (count: number) => {
+      if (isSpinning) return;
+
+      const adjectives = [
+        'Swift', 'Brave', 'Lucky', 'Silent', 'Mighty', 'Wild', 'Cosmic', 'Iron',
+        'Hidden', 'Shiny', 'Crimson', 'Golden', 'Frosty', 'Rapid', 'Calm',
+        'Eager', 'Fuzzy', 'Bold', 'Quiet', 'Jolly',
+      ];
+      const nouns = [
+        'Tiger', 'Falcon', 'Otter', 'Comet', 'Panda', 'Wolf', 'Dragon', 'Robot',
+        'Phoenix', 'Knight', 'Ninja', 'Pirate', 'Wizard', 'Captain', 'Ranger',
+        'Hunter', 'Scholar', 'Pilot', 'Sailor', 'Bard',
+      ];
+      const start = entries.length + 1;
+      const newEntries: WheelEntry[] = new Array(count);
+      for (let i = 0; i < count; i++) {
+        const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+        const noun = nouns[Math.floor(Math.random() * nouns.length)];
+        newEntries[i] = {
+          id: makeId(),
+          name: `${adj} ${noun} ${start + i}`,
+        };
+      }
+      onAdd(newEntries);
+    },
+    [isSpinning, entries.length, onAdd]
+  );
+
   return (
     <div className={`entries --${variant} ${className}`}>
       {/* Header with entry count */}
@@ -100,6 +129,27 @@ export const SpinnerWheelEntries: React.FC<SpinnerWheelEntriesProps> = ({
           </button>
         </div>
         <p className="entries__input-hint">Enter entries separated by a comma</p>
+
+        {/* Test helpers: bulk-add random entries to exercise large wheels */}
+        <div className="entries__bulk">
+          <span className="entries__bulk-label">Add random:</span>
+          <button
+            type="button"
+            className="entries__bulk-btn"
+            disabled={isSpinning}
+            onClick={() => addRandomEntries(50)}
+          >
+            + 50
+          </button>
+          <button
+            type="button"
+            className="entries__bulk-btn"
+            disabled={isSpinning}
+            onClick={() => addRandomEntries(500)}
+          >
+            + 500
+          </button>
+        </div>
       </div>
 
       {/* Entry list */}
