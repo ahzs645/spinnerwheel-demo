@@ -28,6 +28,11 @@ export function useAudio(options: UseAudioOptions = {}): UseAudioReturn {
 
     audioManagerRef.current = createAudioManager(tickPath, celebrationPath);
     audioManagerRef.current.setVolume(tickVolume, celebrationVolume);
+    // Warm up: start fetching + decoding the tick/celebration buffers now so
+    // the first spin doesn't drop its early ticks waiting on the network.
+    // decodeAudioData works on a suspended AudioContext; resume() still waits
+    // for the user gesture inside playTick/playCelebration.
+    audioManagerRef.current.prepare();
 
     return () => {
       audioManagerRef.current?.dispose();
