@@ -65,8 +65,9 @@ export const SpinnerWheel: React.FC<SpinnerWheelProps> = ({
   // Handle spin initiation
   const handleSpin = useCallback(() => {
     if (isSpinning || displayEntries.length === 0) return;
+    audio.prepare();
     onSpin();
-  }, [isSpinning, displayEntries.length, onSpin]);
+  }, [isSpinning, displayEntries.length, audio, onSpin]);
 
   // Handle spin completion
   const handleSpinComplete = useCallback(

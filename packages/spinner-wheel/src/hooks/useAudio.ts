@@ -46,6 +46,12 @@ export function useAudio(options: UseAudioOptions = {}): UseAudioReturn {
     }
   }, [isEnabled]);
 
+  const prepare = useCallback(() => {
+    if (isEnabled && audioManagerRef.current) {
+      audioManagerRef.current.prepare();
+    }
+  }, [isEnabled]);
+
   const playCelebration = useCallback(() => {
     if (isEnabled && audioManagerRef.current) {
       audioManagerRef.current.playCelebration();
@@ -61,6 +67,7 @@ export function useAudio(options: UseAudioOptions = {}): UseAudioReturn {
   }, []);
 
   return {
+    prepare,
     playTick,
     playCelebration,
     stopAll,

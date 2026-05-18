@@ -189,6 +189,7 @@ export interface UseAudioOptions {
  * Audio hook return type
  */
 export interface UseAudioReturn {
+  prepare: () => void;
   playTick: () => void;
   playCelebration: () => void;
   stopAll: () => void;
