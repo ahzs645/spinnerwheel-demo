@@ -1,18 +1,34 @@
-# Spinnerwheel (deobfuscated) demo
+# spinnerwheel-demo
 
-This is a standalone static demo that runs the AhaSlides spinnerwheel using **pretty-printed (deobfuscated) JS bundles**.
+A React + TypeScript spinner wheel component and demo app, structured as a
+pnpm monorepo.
 
-## Run
+## Packages
 
-From the repo root:
+- **`packages/spinner-wheel`** — `@firstform/spinnerwheel`, the publishable
+  React component library (ESM + CJS + UMD, with bundled `.d.ts` types).
+- **`packages/demo`** — the Vite React app that exercises the component and
+  is deployed to GitHub Pages. Its `vite.config.ts` aliases
+  `@firstform/spinnerwheel` to `packages/spinner-wheel/src`, so demo dev and
+  builds pick up library source changes without a separate library build.
+
+## Develop
 
 ```bash
-python3 -m http.server 4175 --bind 127.0.0.1 --directory spinnerwheel-deobfuscated-demo
+pnpm install
+pnpm --filter @spinnerwheel/demo dev    # http://127.0.0.1:4175
 ```
 
-Open:
-- `http://127.0.0.1:4175/?entries=A|B|C|D&action=true`
+## Build
 
-Notes:
-- The toolbar (`New / Save / Share`) only shows when `action=true` (omit it to hide).
-- Entries are read from the `entries` query param (`|`-separated; URL-encode as needed).
+```bash
+pnpm --filter @spinnerwheel/demo build           # packages/demo/dist
+pnpm --filter @firstform/spinnerwheel build      # packages/spinner-wheel/dist
+```
+
+`typecheck` is available on both packages.
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds `packages/demo` on every push to
+`main` and publishes it to GitHub Pages.
