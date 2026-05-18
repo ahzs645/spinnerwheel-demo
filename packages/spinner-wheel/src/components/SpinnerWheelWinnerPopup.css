@@ -46,7 +46,9 @@
   font-size: 24px;
   color: #999;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .winner-popup__close:hover {

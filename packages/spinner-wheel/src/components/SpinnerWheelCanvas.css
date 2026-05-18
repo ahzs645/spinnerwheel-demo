@@ -71,12 +71,6 @@
     display: none;
   }
 
-  .wheel-canvas canvas {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: rotate(var(--wheel-rotation, 0deg));
-  }
 }
 
 /* Smaller screens - scale wheel down to fit */
@@ -105,20 +99,46 @@
   box-shadow: 0 7px 0 2px rgba(0, 0, 0, 0.13);
 }
 
-/* Canvas positioning. Rotation is driven by a CSS custom property updated
-   imperatively from Winwheel — keeping pixels static lets Safari keep the
-   canvas in a GPU layer instead of re-uploading it every frame. */
-.wheel-canvas canvas {
+/* The rotator is the only element transformed per frame. The wheel face stays
+   static inside it, so WebKit can composite a stable image texture instead of
+   re-uploading or repainting canvas content. */
+.wheel-canvas .wheel-canvas__rotor {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(var(--wheel-rotation, 0deg));
-  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  -webkit-transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  transform-origin: center center;
+  will-change: transform;
+  contain: layout paint style;
+  isolation: isolate;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
-/* While the wheel is spinning, drop expensive shadows on adjacent layers
-   so iOS Safari doesn't recomposite them on every canvas repaint. */
+.wheel-canvas .wheel-canvas__face,
+.wheel-canvas .wheel-canvas__rotor canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wheel-canvas .wheel-canvas__face {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.wheel-canvas .wheel-canvas__face[src] + canvas {
+  display: none;
+}
+
+/* While the wheel is spinning, drop expensive shadows on adjacent layers so
+   Safari has less alpha-blended content to keep in the same composite pass. */
 .wheel-canvas.is-spinning .spin-btn-wrap {
+  box-shadow: none;
+}
+.wheel-canvas.is-spinning .spinner-wheel-spin-button {
+  transition: none;
   box-shadow: none;
 }
 .wheel-canvas.is-spinning .bg-spinner-wheel {

@@ -34,10 +34,9 @@ export const SpinnerWheelLabel = forwardRef<SpinnerWheelLabelHandle, SpinnerWhee
             if (el.style.backgroundColor !== newBg) {
               el.style.backgroundColor = newBg || '';
             }
-            if (newText) {
-              el.classList.add('--has-text');
-            } else {
-              el.classList.remove('--has-text');
+            const hasText = !!newText;
+            if (el.classList.contains('--has-text') !== hasText) {
+              el.classList.toggle('--has-text', hasText);
             }
           }
           const textEl = textRef.current;

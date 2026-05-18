@@ -11,7 +11,11 @@
   background-color: #348EF6;
   color: white;
   cursor: pointer;
-  transition: all 0.1s ease;
+  transition:
+    background-color 0.1s ease,
+    box-shadow 0.1s ease,
+    opacity 0.1s ease,
+    transform 0.1s ease;
   box-shadow: 0 4px 0px #257adc;
   margin-top: -4px;
   z-index: 20;

@@ -140,11 +140,23 @@ export const SpinnerWheelCanvas: React.FC<SpinnerWheelCanvasProps> = ({
       </div>
 
       {/* Canvas for wheel rendering */}
-      <canvas id={canvasId} width={canvasSize} height={canvasSize}>
-        <p className="canvas-fallback">
-          Sorry, your browser doesn't support canvas. Please try another.
-        </p>
-      </canvas>
+      <div
+        className="wheel-canvas__rotor"
+        data-wheel-rotator="true"
+        style={{ width: canvasSize, height: canvasSize }}
+      >
+        <img
+          className="wheel-canvas__face"
+          data-wheel-face="true"
+          alt=""
+          aria-hidden="true"
+        />
+        <canvas id={canvasId} width={canvasSize} height={canvasSize}>
+          <p className="canvas-fallback">
+            Sorry, your browser doesn't support canvas. Please try another.
+          </p>
+        </canvas>
+      </div>
     </div>
   );
 };

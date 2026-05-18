@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { SpinnerWheel, useSpinnerWheelState } from '@firstform/spinnerwheel';
 import type { LayoutVariant, ColorTheme } from '@firstform/spinnerwheel';
 

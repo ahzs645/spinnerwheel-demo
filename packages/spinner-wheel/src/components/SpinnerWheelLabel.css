@@ -8,12 +8,16 @@
   font-weight: 700;
   font-size: 20px;
   text-align: center;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    color 0.3s ease;
   overflow: visible;
 }
 
 /* While the wheel is spinning:
-   1. Suppress the 0.3s `transition: all` so per-tick imperative color writes
+   1. Suppress the 0.3s transition so per-tick imperative color writes
       don't queue overlapping color/shadow transitions.
    2. Drop the colored 20px box-shadow. The shadow color tracks the segment,
       so leaving it on means a large (~350x60 + 20px halo) alpha-blended paint

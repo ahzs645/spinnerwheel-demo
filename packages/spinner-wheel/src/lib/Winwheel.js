@@ -418,16 +418,51 @@ export class Winwheel {
     this._screenFaceValid = false
   }
 
+  _getRotationElement() {
+    const parent = this.canvas?.parentElement
+    return parent?.dataset?.wheelRotator === 'true' ? parent : null
+  }
+
+  _getFaceImageElement() {
+    return this._getRotationElement()?.querySelector('[data-wheel-face="true"]') ?? null
+  }
+
+  _syncFaceImage() {
+    const faceImage = this._getFaceImageElement()
+    if (!faceImage || !this._faceCache) return
+
+    faceImage.src = this._faceCache.toDataURL('image/png')
+  }
+
+  _applyCssRotation() {
+    if (!this.canvas) return
+
+    const rotation = this.rotationAngle % 360
+    const rotator = this._getRotationElement()
+
+    if (rotator) {
+      const transform = `translate3d(-50%, -50%, 0) rotate(${rotation}deg)`
+      rotator.style.transform = transform
+      rotator.style.webkitTransform = transform
+      return
+    }
+
+    // Backward-compatible fallback for consumers that still rotate the canvas
+    // with a stylesheet custom property.
+    this.canvas.style.setProperty('--wheel-rotation', `${rotation}deg`)
+  }
+
   /**
    * Draw the wheel.
    *
    * Strategy: render segments + text to an offscreen face canvas once, blit
-   * that face to the on-screen canvas once (at rotation 0), then on every
-   * tick just update the canvas DOM element's CSS transform to rotate it.
+   * that face to the on-screen canvas once (at rotation 0), mirror it into a
+   * static image layer, then on every tick just update a compositor-owned
+   * wrapper transform to rotate it.
    *
-   * This keeps the on-screen canvas pixels static, so Safari/WebKit keeps the
-   * canvas in a GPU layer and the per-frame rotation is handled by the
-   * compositor — no canvas re-upload, no ctx.rotate+drawImage per frame.
+   * This keeps the animated layer as a regular image instead of an actively
+   * composited canvas, which avoids Safari/WebKit canvas texture churn while
+   * preserving the canvas fallback and drawing API.
    */
   draw(clearCanvas) {
     if (!this.ctx) return
@@ -443,14 +478,10 @@ export class Winwheel {
         // Blit the face to the on-screen canvas once at rotation 0.
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
         this.ctx.drawImage(this._faceCache, 0, 0)
+        this._syncFaceImage()
         this._screenFaceValid = true
       }
-      // Drive rotation via a CSS custom property so the transform formula
-      // (including responsive overrides) stays in the stylesheet.
-      this.canvas.style.setProperty(
-        '--wheel-rotation',
-        `${this.rotationAngle % 360}deg`
-      )
+      this._applyCssRotation()
     } else {
       // Fallback path: no face cache, or pointer-guide debug overlay is on.
       this.ctx.save()
